@@ -1,0 +1,63 @@
+{
+  "name": "Ricoh GR III HDF inspired mobile photo look",
+  "version": "1.0.0",
+  "notes": "Approximation recipe for highlight diffusion, GR film tone, soft clarity, muted color and fine grain.",
+  "baseRecipe": {
+    "exposureEV": -0.1,
+    "blackPoint": 4,
+    "contrast": 12,
+    "highlights": -18,
+    "shadows": 6,
+    "whites": -8,
+    "clarity": -18,
+    "sharpening": -12,
+    "temperatureKelvinShift": 350,
+    "tintMagenta": 2,
+    "saturation": -4,
+    "vibrance": 6,
+    "grain": 24,
+    "vignette": -12
+  },
+  "hdfDiffusion": {
+    "highlightThresholdPercent": 68,
+    "radiusShortEdgePercent": [1.2, 2.4],
+    "blendPercent": [35, 55],
+    "colorBias": "preserve highlight color, slightly warm",
+    "mask": "mostly highlights, small midtone lift"
+  },
+  "hsl": {
+    "red": { "hue": 2, "saturation": 2, "luminance": 2 },
+    "orange": { "hue": -2, "saturation": 4, "luminance": 4 },
+    "yellow": { "hue": -4, "saturation": -3, "luminance": 2 },
+    "green": { "hue": -8, "saturation": -10, "luminance": -2 },
+    "aqua": { "hue": -4, "saturation": -8, "luminance": 0 },
+    "blue": { "hue": 4, "saturation": -10, "luminance": -4 },
+    "purple": { "hue": 0, "saturation": -12, "luminance": 0 }
+  },
+  "toolPresets": {
+    "classic": {
+      "label": "HDF Classic",
+      "bloom": 46,
+      "contrast": 58,
+      "color": 52,
+      "softness": 42,
+      "grain": 26
+    },
+    "negative": {
+      "label": "HDF Negative",
+      "bloom": 38,
+      "contrast": 42,
+      "color": 38,
+      "softness": 48,
+      "grain": 22
+    },
+    "night": {
+      "label": "Night Bloom",
+      "bloom": 70,
+      "contrast": 68,
+      "color": 58,
+      "softness": 36,
+      "grain": 30
+    }
+  }
+}

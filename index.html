@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GR3 HDF 手机照片转换器</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <div class="topbar">
+          <div>
+            <p class="kicker">Ricoh GR III HDF look</p>
+            <h1>GR3 HDF 一键调色</h1>
+          </div>
+          <div class="actions">
+            <label class="file-btn" for="fileInput">导入照片</label>
+            <button id="downloadBtn" type="button" disabled>下载 JPG</button>
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <input id="fileInput" type="file" accept="image/*">
+          <canvas id="previewCanvas" aria-label="调色预览"></canvas>
+          <div id="emptyState" class="empty-state">
+            <span>Drop photo</span>
+            <strong>拖入一张手机照片</strong>
+            <p>工具会模拟 HDF 高光扩散、GR 胶片曲线、低锐度和细颗粒。</p>
+          </div>
+          <div id="processing" class="processing">正在显影...</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-section">
+          <p class="kicker">Preset</p>
+          <div class="preset-grid" role="group" aria-label="预设">
+            <button class="preset active" data-preset="classic" type="button">
+              <span>HDF Classic</span>
+              <small>暖调、高光泛光、正片反差</small>
+            </button>
+            <button class="preset" data-preset="negative" type="button">
+              <span>HDF Negative</span>
+              <small>低饱和、柔和肤色、负片绿</small>
+            </button>
+            <button class="preset" data-preset="night" type="button">
+              <span>Night Bloom</span>
+              <small>霓虹光晕、深黑、电影感</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section controls">
+          <p class="kicker">Fine tune</p>
+          <label>
+            <span>HDF 泛光</span>
+            <input id="bloom" type="range" min="0" max="100" value="46">
+          </label>
+          <label>
+            <span>胶片反差</span>
+            <input id="contrast" type="range" min="0" max="100" value="58">
+          </label>
+          <label>
+            <span>色彩强度</span>
+            <input id="color" type="range" min="0" max="100" value="52">
+          </label>
+          <label>
+            <span>柔化清晰度</span>
+            <input id="softness" type="range" min="0" max="100" value="42">
+          </label>
+          <label>
+            <span>胶片颗粒</span>
+            <input id="grain" type="range" min="0" max="100" value="26">
+          </label>
+        </div>
+
+        <div class="panel-section recipe">
+          <p class="kicker">Reusable recipe</p>
+          <dl>
+            <div><dt>基础曲线</dt><dd>黑位 +4，亮部压缩 -18，S 曲线 +12</dd></div>
+            <div><dt>HDF</dt><dd>高光阈值 68%，半径 18-34px，混合 35-55%</dd></div>
+            <div><dt>颜色</dt><dd>暖黄 +6，绿偏黄 -8，蓝青去饱和 -10</dd></div>
+            <div><dt>质感</dt><dd>清晰度 -18，锐化 -12，颗粒 18-28</dd></div>
+          </dl>
+        </div>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
