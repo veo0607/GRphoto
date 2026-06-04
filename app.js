@@ -1,7 +1,7 @@
 const presets = {
-  classic: { bloom: 46, contrast: 58, color: 52, softness: 42, grain: 26 },
-  negative: { bloom: 38, contrast: 42, color: 38, softness: 48, grain: 22 },
-  night: { bloom: 70, contrast: 68, color: 58, softness: 36, grain: 30 }
+  classic: { bloom: 74, contrast: 54, color: 52, softness: 56, grain: 26 },
+  negative: { bloom: 64, contrast: 38, color: 38, softness: 62, grain: 22 },
+  night: { bloom: 88, contrast: 64, color: 58, softness: 50, grain: 30 }
 };
 
 const state = {
@@ -132,7 +132,8 @@ function buildBloomLayer(imageData, amount) {
   const height = Math.max(1, Math.round(imageData.height * scale));
   const layer = new Float32Array(width * height * 3);
   const src = imageData.data;
-  const threshold = 172 - amount * 0.42;
+  const threshold = 148 - amount * 0.58;
+  const veilAmount = 0.1 + amount / 100 * 0.26;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -140,7 +141,9 @@ function buildBloomLayer(imageData, amount) {
       const sy = Math.min(imageData.height - 1, Math.round(y / scale));
       const si = (sy * imageData.width + sx) * 4;
       const lum = 0.2126 * src[si] + 0.7152 * src[si + 1] + 0.0722 * src[si + 2];
-      const lift = smoothstep(threshold, 255, lum);
+      const highlight = smoothstep(threshold, 250, lum);
+      const midtoneVeil = smoothstep(72, 210, lum) * (1 - smoothstep(236, 255, lum));
+      const lift = highlight * 1.18 + midtoneVeil * veilAmount;
       const di = (y * width + x) * 3;
       layer[di] = src[si] * lift;
       layer[di + 1] = src[si + 1] * lift;
@@ -148,8 +151,8 @@ function buildBloomLayer(imageData, amount) {
     }
   }
 
-  boxBlur(layer, width, height, Math.round(7 + amount * 0.28));
-  boxBlur(layer, width, height, Math.round(5 + amount * 0.18));
+  boxBlur(layer, width, height, Math.round(9 + amount * 0.34));
+  boxBlur(layer, width, height, Math.round(13 + amount * 0.28));
   return { data: layer, width, height, scale };
 }
 
@@ -202,7 +205,7 @@ function boxBlur(data, width, height, radius) {
 }
 
 function applyLook(data, bloomLayer, width, height, values, preset) {
-  const bloomMix = values.bloom / 100 * (preset === "night" ? 0.72 : 0.56);
+  const bloomMix = values.bloom / 100 * (preset === "night" ? 0.96 : 0.84);
   const contrast = 0.82 + values.contrast / 100 * 0.48;
   const saturation = 0.72 + values.color / 100 * 0.48;
   const softness = values.softness / 100;
@@ -216,11 +219,16 @@ function applyLook(data, bloomLayer, width, height, values, preset) {
       const by = clampInt(Math.round(y * bloomLayer.scale), 0, bloomLayer.height - 1);
       const bi = (by * bloomLayer.width + bx) * 3;
       const lum = luma(data[i], data[i + 1], data[i + 2]);
-      const bloomGate = smoothstep(118, 255, lum);
+      const bloomGate = 0.34 + smoothstep(82, 250, lum) * 0.66;
 
-      let r = data[i] + bloomLayer.data[bi] * bloomMix * bloomGate;
-      let g = data[i + 1] + bloomLayer.data[bi + 1] * bloomMix * bloomGate;
-      let b = data[i + 2] + bloomLayer.data[bi + 2] * bloomMix * bloomGate;
+      let r = screenBlend(data[i], bloomLayer.data[bi], bloomMix * bloomGate);
+      let g = screenBlend(data[i + 1], bloomLayer.data[bi + 1], bloomMix * bloomGate);
+      let b = screenBlend(data[i + 2], bloomLayer.data[bi + 2], bloomMix * bloomGate);
+
+      const halation = values.bloom / 100 * smoothstep(146, 255, lum);
+      r += bloomLayer.data[bi] * halation * 0.13;
+      g += bloomLayer.data[bi + 1] * halation * 0.08;
+      b += bloomLayer.data[bi + 2] * halation * 0.04;
 
       r = toneCurve(r, contrast);
       g = toneCurve(g, contrast);
@@ -233,7 +241,7 @@ function applyLook(data, bloomLayer, width, height, values, preset) {
       g *= vignette;
       b *= vignette;
 
-      const softLift = softness * smoothstep(96, 255, luma(r, g, b)) * 10;
+      const softLift = softness * smoothstep(74, 255, luma(r, g, b)) * 15;
       r += softLift;
       g += softLift * 0.96;
       b += softLift * 0.88;
@@ -244,6 +252,11 @@ function applyLook(data, bloomLayer, width, height, values, preset) {
       data[i + 2] = clamp(b + noise * 0.7);
     }
   }
+}
+
+function screenBlend(base, glow, opacity) {
+  const screened = 255 - (255 - base) * (255 - clamp(glow)) / 255;
+  return base * (1 - opacity) + screened * opacity;
 }
 
 function toneCurve(value, contrast) {

@@ -19,9 +19,9 @@
     "vignette": -12
   },
   "hdfDiffusion": {
-    "highlightThresholdPercent": 68,
-    "radiusShortEdgePercent": [1.2, 2.4],
-    "blendPercent": [35, 55],
+    "highlightThresholdPercent": [42, 58],
+    "radiusShortEdgePercent": [1.8, 3.8],
+    "blendPercent": [55, 85],
     "colorBias": "preserve highlight color, slightly warm",
     "mask": "mostly highlights, small midtone lift"
   },
@@ -37,26 +37,26 @@
   "toolPresets": {
     "classic": {
       "label": "HDF Classic",
-      "bloom": 46,
-      "contrast": 58,
+      "bloom": 74,
+      "contrast": 54,
       "color": 52,
-      "softness": 42,
+      "softness": 56,
       "grain": 26
     },
     "negative": {
       "label": "HDF Negative",
-      "bloom": 38,
-      "contrast": 42,
+      "bloom": 64,
+      "contrast": 38,
       "color": 38,
-      "softness": 48,
+      "softness": 62,
       "grain": 22
     },
     "night": {
       "label": "Night Bloom",
-      "bloom": 70,
-      "contrast": 68,
+      "bloom": 88,
+      "contrast": 64,
       "color": 58,
-      "softness": 36,
+      "softness": 50,
       "grain": 30
     }
   }
